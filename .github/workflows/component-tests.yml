@@ -42,7 +42,17 @@ jobs:
           cd client
           npm ci
 
+      # Cypress 13.7.3 crashes on Chrome 158 ("* is not a valid URL"); pin the last working major.
+      - name: Set up Chrome
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: 157
+
       - name: Run tests
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: |
           cd client
-          npm test
+          npm run compile-tailwind
+          npx cypress run --component --browser "$CHROME_PATH"
